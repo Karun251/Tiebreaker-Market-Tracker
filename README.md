@@ -1,13 +1,29 @@
 # Tiebreaker-Market-Tracker
-Looking into tiebreaks a bit deeper, specifically based on betting app predictions and chances. Try to predict my own chance of winning when I'm playing in a Tiebreak
+A tennis question with a trading angle: how much should my chance of winning change after one point? This project prices a tiebreak from the score and each player's service-point win rate, then tests decisions against a simulated market.
+
+[Open the interactive notebook in Google Colab](https://colab.research.google.com/github/Karun251/Tiebreaker-Market-Tracker/blob/main/courtside.ipynb) and run the cells in order to try your own serve estimates.
+
+![Probability of player A winning at every score from 0–0 to 6–6. At 0–0 the chance is 58%, at 1–0 it is 66%, and at 0–1 it is 43%.](score-map.svg)
 
 How much is one point worth? In this model, a $1 contract on player A starts at 58.2¢. Winning the first point moves its fair price to 66.3¢. Losing it drops the price to 43.1¢. A serves first and wins 65% of service points, so losing that point is the bigger surprise.
 
 This Python experiment prices every score in a first-to-seven, win-by-two tiebreak, then asks whether a trader can cover the spread and fee when a simulated venue updates its quotes a point late.
 
+## How wrong does a serve estimate have to be before I trade?
+
+Both sides see the opening score. The venue knows A wins 65% of service points and B wins 60%. Only the trader's estimate of A changes. These are exact model expectations for the opening decision.
+
+| Trader's estimate of A on serve | Trader's chance of A winning the tiebreak | Opening decision | Expected profit |
+|---|---:|---|---:|
+| 63% | 54.9% | Buy B | −2.5¢ |
+| 65% | 58.2% | Pass | 0¢ |
+| 67% | 61.4% | Buy A | −2.5¢ |
+
+A two-percentage-point error in either direction is enough to trigger a trade in this example. Since the venue has the correct inputs, the purchase loses the 2¢ half-spread and 0.5¢ fee in expectation. An individual trade can still win. Compare this with the delayed-quote experiment below, where the trader sees a point before the venue updates.
+
 ## Reproduce the experiment
 
-From this folder, run with Python 3.8 or later. It uses the standard library.
+From this folder, run with Python 3.8 or later. The simulator and tests use the standard library. To regenerate the figure and opening-trade study locally, install Matplotlib 3.6 or later and run `python score_study.py`.
 
 ```sh
 python market.py
@@ -44,3 +60,4 @@ The stale-quote advantage is built into the experiment. It assumes immediate fil
 ## An experiment to try
 
 Run the second command above. The trader now thinks A wins 75% of service points while A actually wins 65%. Against current quotes at a 2¢ half-spread, this trader buys immediately and loses 1.98¢ per match on average in the sample. Try 67%, 70% and 72% across several seeds. At what estimate does the trader begin buying before the first point? Compare that threshold with the starting price and transaction cost.
+
